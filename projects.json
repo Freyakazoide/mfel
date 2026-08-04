@@ -4,6 +4,7 @@
     "defaultEnvironment": "escritorio",
     "heroFile": "fotos/escritorio/escritorio-04.jpeg",
     "aboutFile": "fotos/escritorio/escritorio-05.jpeg",
+    "autoplayMilliseconds": 5000,
     "whatsappNumber": "5548999999999",
     "whatsappMessage": "Olá! Vi o site da MFEL e gostaria de solicitar um orçamento para móveis planejados."
   },
@@ -13,9 +14,7 @@
       "title": "Adega",
       "description": "Projetos personalizados que organizam, conservam e valorizam cada garrafa, integrando a adega ao restante do ambiente com acabamento preciso e presença visual.",
       "enabled": true,
-      "files": [
-        "adega-04.jpeg"
-      ]
+      "files": ["adega-04.jpeg"]
     },
     {
       "slug": "armario",
@@ -36,19 +35,14 @@
       "title": "Banheiro",
       "description": "Marcenaria funcional e resistente, desenvolvida para otimizar espaços compactos, organizar os itens de uso diário e manter leveza nos acabamentos.",
       "enabled": true,
-      "files": [
-        "banheiro-01.jpeg"
-      ]
+      "files": ["banheiro-01.jpeg"]
     },
     {
       "slug": "cozinha",
       "title": "Cozinha",
       "description": "Projetos que equilibram circulação, armazenamento e ergonomia, deixando utensílios e equipamentos bem distribuídos sem abrir mão de uma composição elegante.",
       "enabled": true,
-      "files": [
-        "cozinha-01.jpeg",
-        "cozinha-02.jpeg"
-      ]
+      "files": ["cozinha-01.jpeg", "cozinha-02.jpeg"]
     },
     {
       "slug": "escritorio",
@@ -83,9 +77,7 @@
       "title": "Recepção",
       "description": "Projetos comerciais que qualificam a primeira impressão, organizam o atendimento e traduzem a identidade do negócio por meio da marcenaria e dos detalhes.",
       "enabled": true,
-      "files": [
-        "recepcao-01.jpeg"
-      ]
+      "files": ["recepcao-01.jpeg"]
     }
   ]
 }

@@ -1,9 +1,10 @@
-const DEFAULT_CONFIG = {
+const FALLBACK_CONFIG = {
   settings: {
     photosRoot: "fotos",
     defaultEnvironment: "escritorio",
     heroFile: "fotos/escritorio/escritorio-04.jpeg",
     aboutFile: "fotos/escritorio/escritorio-05.jpeg",
+    autoplayMilliseconds: 5000,
     whatsappNumber: "5548999999999",
     whatsappMessage:
       "Olá! Vi o site da MFEL e gostaria de solicitar um orçamento para móveis planejados.",
@@ -62,28 +63,11 @@ const DEFAULT_CONFIG = {
       description:
         "Ambientes pensados para produtividade, atendimento e organização, com soluções sob medida que estruturam o espaço e reforçam sua identidade profissional.",
       enabled: true,
-      files: [
-        "escritorio-01.jpeg",
-        "escritorio-02.jpeg",
-        "escritorio-03.jpeg",
-        "escritorio-04.jpeg",
-        "escritorio-05.jpeg",
-        "escritorio-06.jpeg",
-        "escritorio-07.jpeg",
-        "escritorio-08.jpeg",
-        "escritorio-09.jpeg",
-        "escritorio-10.jpeg",
-        "escritorio-11.jpeg",
-        "escritorio-12.jpeg",
-        "escritorio-13.jpeg",
-        "escritorio-14.jpeg",
-        "escritorio-15.jpeg",
-        "escritorio-16.jpeg",
-        "escritorio-17.jpeg",
-        "escritorio-18.jpeg",
-        "escritorio-19.jpeg",
-        "escritorio-20.jpeg",
-      ],
+      files: Array.from(
+        { length: 20 },
+        (_, index) =>
+          `escritorio-${String(index + 1).padStart(2, "0")}.jpeg`,
+      ),
     },
 
     {
@@ -97,71 +81,49 @@ const DEFAULT_CONFIG = {
   ],
 };
 
-const CONFIG_URL = new URL(
-  "projects.json",
-  document.baseURI,
-).href;
+const elements = {
+  filters: document.querySelector("#filters"),
+  status: document.querySelector("#portfolio-status"),
 
-const filters =
-  document.querySelector("#filters");
+  gallery: document.querySelector("#gallery"),
+  stage: document.querySelector("#gallery-stage"),
+  track: document.querySelector("#gallery-track"),
+  thumbnails: document.querySelector("#gallery-thumbnails"),
 
-const portfolioStatus =
-  document.querySelector("#portfolio-status");
+  previous: document.querySelector("#gallery-prev"),
+  next: document.querySelector("#gallery-next"),
 
-const heroMedia =
-  document.querySelector(".hero-media");
+  current: document.querySelector("#gallery-current"),
+  total: document.querySelector("#gallery-total"),
+  category: document.querySelector("#gallery-category"),
 
-const heroTotal =
-  document.querySelector("#hero-total");
+  progress: document.querySelector("#gallery-progress-bar"),
+  playToggle: document.querySelector("#gallery-play-toggle"),
 
-const aboutImage =
-  document.querySelector("#about-image");
+  environmentNumber: document.querySelector("#environment-number"),
+  environmentTitle: document.querySelector("#environment-title"),
+  environmentDescription: document.querySelector(
+    "#environment-description",
+  ),
+  environmentCount: document.querySelector(
+    "#environment-image-count",
+  ),
 
-const carousel =
-  document.querySelector("#project-carousel");
+  heroMedia: document.querySelector(".hero-media"),
+  heroTotal: document.querySelector("#hero-total"),
+  aboutImage: document.querySelector("#about-image"),
+};
 
-const carouselTrack =
-  document.querySelector("#carousel-track");
-
-const carouselThumbnails =
-  document.querySelector("#carousel-thumbnails");
-
-const carouselPrev =
-  document.querySelector("#carousel-prev");
-
-const carouselNext =
-  document.querySelector("#carousel-next");
-
-const carouselCurrent =
-  document.querySelector("#carousel-current");
-
-const carouselTotal =
-  document.querySelector("#carousel-total");
-
-const selectedEnvironmentNumber =
-  document.querySelector(
-    "#selected-environment-number",
-  );
-
-const selectedEnvironmentTitle =
-  document.querySelector(
-    "#selected-environment-title",
-  );
-
-const selectedEnvironmentDescription =
-  document.querySelector(
-    "#selected-environment-description",
-  );
-
-const selectedEnvironmentCount =
-  document.querySelector(
-    "#selected-environment-count",
-  );
-
-let config = DEFAULT_CONFIG;
+let config = FALLBACK_CONFIG;
 let environments = [];
 let activeEnvironment = null;
 let activeSlide = 0;
+
+let autoplayTimer = null;
+let autoplayStartedAt = 0;
+let autoplayAnimationFrame = null;
+let autoplayEnabled = true;
+
 let pointerStartX = null;
 
 function escapeHtml(value = "") {
@@ -180,49 +142,41 @@ function normalizePath(value = "") {
     .replace(/\/+$/, "");
 }
 
-function photoPath(environment, file) {
-  const normalizedFile =
-    normalizePath(file);
+function imagePath(environment, file) {
+  const normalizedFile = normalizePath(file);
 
   if (normalizedFile.includes("/")) {
     return normalizedFile;
   }
 
-  const photosRoot = normalizePath(
+  const root = normalizePath(
     config.settings?.photosRoot || "fotos",
   );
 
-  return `${photosRoot}/${normalizePath(
+  return `${root}/${normalizePath(
     environment.slug,
   )}/${normalizedFile}`;
 }
 
 async function loadConfig() {
   try {
-    const response = await fetch(
-      CONFIG_URL,
-      {
-        cache: "no-store",
-      },
+    const configUrl = new URL(
+      "projects.json",
+      document.baseURI,
     );
 
+    const response = await fetch(configUrl, {
+      cache: "no-store",
+    });
+
     if (!response.ok) {
-      throw new Error(
-        `Erro HTTP ${response.status}`,
-      );
+      throw new Error(`HTTP ${response.status}`);
     }
 
-    const loaded =
-      await response.json();
+    const loaded = await response.json();
 
-    if (
-      !Array.isArray(
-        loaded.environments,
-      )
-    ) {
-      throw new Error(
-        "projects.json inválido",
-      );
+    if (!Array.isArray(loaded.environments)) {
+      throw new Error("projects.json inválido");
     }
 
     return loaded;
@@ -232,7 +186,7 @@ async function loadConfig() {
       error,
     );
 
-    return DEFAULT_CONFIG;
+    return FALLBACK_CONFIG;
   }
 }
 
@@ -242,19 +196,21 @@ function prepareEnvironments() {
       (environment) =>
         environment.enabled !== false,
     )
-    .map((environment, index) => ({
-      ...environment,
+    .map((environment, index) => {
+      const files = Array.isArray(
+        environment.files,
+      )
+        ? environment.files
+        : [];
 
-      number: index + 1,
-
-      images: (
-        Array.isArray(environment.files)
-          ? environment.files
-          : []
-      ).map((file) =>
-        photoPath(environment, file),
-      ),
-    }))
+      return {
+        ...environment,
+        number: index + 1,
+        images: files.map((file) =>
+          imagePath(environment, file),
+        ),
+      };
+    })
     .filter(
       (environment) =>
         environment.images.length > 0,
@@ -262,7 +218,11 @@ function prepareEnvironments() {
 }
 
 function renderFilters() {
-  filters.innerHTML = environments
+  if (!elements.filters) {
+    return;
+  }
+
+  elements.filters.innerHTML = environments
     .map((environment) => {
       const active =
         activeEnvironment?.slug ===
@@ -272,9 +232,8 @@ function renderFilters() {
         <button
           type="button"
           class="${active ? "active" : ""}"
-          data-environment="${escapeHtml(
-            environment.slug,
-          )}"
+          data-environment="${escapeHtml(environment.slug)}"
+          aria-pressed="${active ? "true" : "false"}"
         >
           ${escapeHtml(environment.title)}
         </button>
@@ -283,141 +242,167 @@ function renderFilters() {
     .join("");
 }
 
-function renderEnvironmentDescription() {
+function renderEnvironmentSummary() {
   if (!activeEnvironment) {
     return;
   }
 
-  selectedEnvironmentNumber.textContent =
-    String(
-      activeEnvironment.number,
-    ).padStart(2, "0");
+  if (elements.environmentNumber) {
+    elements.environmentNumber.textContent =
+      String(activeEnvironment.number).padStart(2, "0");
+  }
 
-  selectedEnvironmentTitle.textContent =
-    activeEnvironment.title;
+  if (elements.environmentTitle) {
+    elements.environmentTitle.textContent =
+      activeEnvironment.title;
+  }
 
-  selectedEnvironmentDescription.textContent =
-    activeEnvironment.description ||
-    "Projeto planejado sob medida.";
+  if (elements.environmentDescription) {
+    elements.environmentDescription.textContent =
+      activeEnvironment.description ||
+      "Projeto planejado sob medida.";
+  }
 
-  selectedEnvironmentCount.textContent =
-    String(
-      activeEnvironment.images.length,
-    ).padStart(2, "0");
+  if (elements.environmentCount) {
+    elements.environmentCount.textContent =
+      String(activeEnvironment.images.length).padStart(2, "0");
+  }
+
+  if (elements.category) {
+    elements.category.textContent =
+      activeEnvironment.title;
+  }
 }
 
-function renderCarousel() {
-  if (!activeEnvironment) {
-    portfolioStatus.hidden = false;
+function renderGallery() {
+  if (
+    !activeEnvironment ||
+    !activeEnvironment.images.length
+  ) {
+    if (elements.status) {
+      elements.status.hidden = false;
+      elements.status.textContent =
+        "Nenhuma foto foi encontrada para este ambiente.";
+    }
 
-    portfolioStatus.textContent =
-      "Nenhuma imagem foi encontrada no portfólio.";
+    if (elements.gallery) {
+      elements.gallery.hidden = true;
+    }
 
-    carousel.hidden = true;
+    stopAutoplay();
+
     return;
   }
 
-  portfolioStatus.hidden = true;
-  carousel.hidden = false;
+  if (elements.status) {
+    elements.status.hidden = true;
+  }
 
-  carouselTrack.innerHTML =
+  if (elements.gallery) {
+    elements.gallery.hidden = false;
+  }
+
+  if (!elements.track || !elements.thumbnails) {
+    console.error(
+      "A estrutura da galeria não foi encontrada no index.html.",
+    );
+
+    return;
+  }
+
+  elements.track.innerHTML =
     activeEnvironment.images
       .map((image, index) => {
-        const lazy =
-          index > 1
-            ? 'loading="lazy"'
-            : "";
+        const encodedImage = encodeURI(image);
 
         return `
-          <div
-            class="carousel-slide"
-            aria-hidden="${
-              index === activeSlide
-                ? "false"
-                : "true"
-            }"
+          <figure
+            class="gallery-slide"
+            data-slide="${index}"
+            aria-hidden="${index === activeSlide ? "false" : "true"}"
           >
+            <div
+              class="gallery-backdrop"
+              style="background-image: url('${encodedImage}')"
+              aria-hidden="true"
+            ></div>
+
             <img
-              src="${encodeURI(image)}"
-              alt="Projeto de ${escapeHtml(
-                activeEnvironment.title,
-              )}"
-              ${lazy}
+              src="${encodedImage}"
+              alt="Projeto de ${escapeHtml(activeEnvironment.title)}"
+              ${index > 1 ? 'loading="lazy"' : ""}
+              draggable="false"
             />
-          </div>
+          </figure>
         `;
       })
       .join("");
 
-  carouselThumbnails.innerHTML =
+  elements.thumbnails.innerHTML =
     activeEnvironment.images
       .map((image, index) => {
+        const encodedImage = encodeURI(image);
+        const active = index === activeSlide;
+
         return `
           <button
             type="button"
-            class="carousel-thumbnail ${
-              index === activeSlide
-                ? "active"
-                : ""
-            }"
+            class="gallery-thumbnail ${active ? "active" : ""}"
             data-slide="${index}"
-            aria-label="Abrir foto ${
-              index + 1
-            } de ${
-              activeEnvironment.images.length
-            }"
+            aria-label="Abrir foto ${index + 1} de ${activeEnvironment.images.length}"
+            aria-current="${active ? "true" : "false"}"
           >
             <img
-              src="${encodeURI(image)}"
+              src="${encodedImage}"
               alt=""
               loading="lazy"
+              draggable="false"
             />
+
+            <span>
+              ${String(index + 1).padStart(2, "0")}
+            </span>
           </button>
         `;
       })
       .join("");
 
-  updateCarousel(false);
+  updateGallery(false);
+  restartAutoplay();
 }
 
-function updateCarousel(
-  animate = true,
-) {
-  if (!activeEnvironment) {
+function updateGallery(animate = true) {
+  if (
+    !activeEnvironment ||
+    !activeEnvironment.images.length ||
+    !elements.track
+  ) {
     return;
   }
 
-  const total =
-    activeEnvironment.images.length;
+  const total = activeEnvironment.images.length;
 
-  activeSlide = Math.max(
-    0,
-    Math.min(
-      activeSlide,
-      total - 1,
-    ),
-  );
+  activeSlide =
+    ((activeSlide % total) + total) % total;
 
-  carouselTrack.classList.toggle(
+  elements.track.classList.toggle(
     "without-transition",
     !animate,
   );
 
-  carouselTrack.style.transform =
-    `translate3d(-${
-      activeSlide * 100
-    }%, 0, 0)`;
+  elements.track.style.transform =
+    `translate3d(-${activeSlide * 100}%, 0, 0)`;
 
-  requestAnimationFrame(() => {
-    carouselTrack.classList.remove(
-      "without-transition",
-    );
-  });
+  if (!animate) {
+    requestAnimationFrame(() => {
+      elements.track.classList.remove(
+        "without-transition",
+      );
+    });
+  }
 
-  carouselTrack
-    .querySelectorAll(
-      ".carousel-slide",
-    )
+  elements.track
+    .querySelectorAll(".gallery-slide")
     .forEach((slide, index) => {
       slide.setAttribute(
         "aria-hidden",
@@ -425,61 +410,59 @@ function updateCarousel(
       );
     });
 
-  carouselThumbnails
-    .querySelectorAll(
-      ".carousel-thumbnail",
-    )
-    .forEach(
-      (thumbnail, index) => {
-        thumbnail.classList.toggle(
-          "active",
-          index === activeSlide,
-        );
+  elements.thumbnails
+    ?.querySelectorAll(".gallery-thumbnail")
+    .forEach((thumbnail, index) => {
+      const active = index === activeSlide;
 
-        thumbnail.setAttribute(
-          "aria-current",
-          index === activeSlide
-            ? "true"
-            : "false",
-        );
-      },
-    );
+      thumbnail.classList.toggle(
+        "active",
+        active,
+      );
+
+      thumbnail.setAttribute(
+        "aria-current",
+        String(active),
+      );
+    });
 
   const activeThumbnail =
-    carouselThumbnails.querySelector(
+    elements.thumbnails?.querySelector(
       `[data-slide="${activeSlide}"]`,
     );
 
   activeThumbnail?.scrollIntoView({
-    behavior: animate
-      ? "smooth"
-      : "auto",
-
+    behavior: animate ? "smooth" : "auto",
     block: "nearest",
     inline: "center",
   });
 
-  carouselCurrent.textContent =
-    String(
-      activeSlide + 1,
-    ).padStart(2, "0");
+  if (elements.current) {
+    elements.current.textContent =
+      String(activeSlide + 1).padStart(2, "0");
+  }
 
-  carouselTotal.textContent =
-    String(total).padStart(2, "0");
+  if (elements.total) {
+    elements.total.textContent =
+      String(total).padStart(2, "0");
+  }
 
-  carouselPrev.disabled =
-    total <= 1;
+  if (elements.previous) {
+    elements.previous.disabled =
+      total <= 1;
+  }
 
-  carouselNext.disabled =
-    total <= 1;
+  if (elements.next) {
+    elements.next.disabled =
+      total <= 1;
+  }
 }
 
 function selectEnvironment(slug) {
-  const selected =
-    environments.find(
-      (environment) =>
-        environment.slug === slug,
-    );
+  const selected = environments.find(
+    (environment) =>
+      environment.slug === slug,
+  );
 
   if (!selected) {
     return;
@@ -489,11 +472,14 @@ function selectEnvironment(slug) {
   activeSlide = 0;
 
   renderFilters();
-  renderEnvironmentDescription();
-  renderCarousel();
+  renderEnvironmentSummary();
+  renderGallery();
 }
 
-function moveCarousel(direction) {
+function moveGallery(
+  direction,
+  manual = true,
+) {
   if (
     !activeEnvironment ||
     activeEnvironment.images.length <= 1
@@ -501,21 +487,220 @@ function moveCarousel(direction) {
     return;
   }
 
-  const total =
-    activeEnvironment.images.length;
+  activeSlide += direction;
 
-  activeSlide =
-    (
-      activeSlide +
-      direction +
-      total
-    ) % total;
+  updateGallery(true);
 
-  updateCarousel();
+  if (manual) {
+    restartAutoplay();
+  }
 }
 
-function configureEvents() {
-  filters.addEventListener(
+function goToSlide(index) {
+  if (
+    !Number.isInteger(index) ||
+    !activeEnvironment
+  ) {
+    return;
+  }
+
+  activeSlide = index;
+
+  updateGallery(true);
+  restartAutoplay();
+}
+
+function autoplayDuration() {
+  const configured = Number(
+    config.settings?.autoplayMilliseconds,
+  );
+
+  if (
+    Number.isFinite(configured) &&
+    configured >= 2500
+  ) {
+    return configured;
+  }
+
+  return 5000;
+}
+
+function updateProgress() {
+  if (
+    !autoplayEnabled ||
+    !autoplayStartedAt ||
+    !elements.progress
+  ) {
+    if (elements.progress) {
+      elements.progress.style.transform =
+        "scaleX(0)";
+    }
+
+    return;
+  }
+
+  const elapsed =
+    performance.now() - autoplayStartedAt;
+
+  const progress = Math.min(
+    elapsed / autoplayDuration(),
+    1,
+  );
+
+  elements.progress.style.transform =
+    `scaleX(${progress})`;
+
+  if (progress < 1) {
+    autoplayAnimationFrame =
+      requestAnimationFrame(updateProgress);
+  }
+}
+
+function startAutoplay() {
+  stopAutoplay(false);
+
+  if (
+    !autoplayEnabled ||
+    !activeEnvironment ||
+    activeEnvironment.images.length <= 1 ||
+    document.hidden
+  ) {
+    if (elements.progress) {
+      elements.progress.style.transform =
+        "scaleX(0)";
+    }
+
+    return;
+  }
+
+  autoplayStartedAt = performance.now();
+
+  if (elements.progress) {
+    elements.progress.style.transform =
+      "scaleX(0)";
+  }
+
+  autoplayAnimationFrame =
+    requestAnimationFrame(updateProgress);
+
+  autoplayTimer = window.setTimeout(() => {
+    moveGallery(1, false);
+    startAutoplay();
+  }, autoplayDuration());
+}
+
+function stopAutoplay(
+  resetProgress = true,
+) {
+  if (autoplayTimer) {
+    window.clearTimeout(autoplayTimer);
+  }
+
+  if (autoplayAnimationFrame) {
+    cancelAnimationFrame(
+      autoplayAnimationFrame,
+    );
+  }
+
+  autoplayTimer = null;
+  autoplayAnimationFrame = null;
+  autoplayStartedAt = 0;
+
+  if (
+    resetProgress &&
+    elements.progress
+  ) {
+    elements.progress.style.transform =
+      "scaleX(0)";
+  }
+}
+
+function restartAutoplay() {
+  stopAutoplay();
+  startAutoplay();
+}
+
+function toggleAutoplay() {
+  autoplayEnabled = !autoplayEnabled;
+
+  if (elements.playToggle) {
+    elements.playToggle.classList.toggle(
+      "is-paused",
+      !autoplayEnabled,
+    );
+
+    const label = autoplayEnabled
+      ? "Pausar apresentação automática"
+      : "Continuar apresentação automática";
+
+    elements.playToggle.setAttribute(
+      "aria-label",
+      label,
+    );
+
+    elements.playToggle.setAttribute(
+      "title",
+      label,
+    );
+  }
+
+  if (autoplayEnabled) {
+    startAutoplay();
+  } else {
+    stopAutoplay();
+  }
+}
+
+function applyPageImages() {
+  const hero =
+    config.settings?.heroFile ||
+    "fotos/escritorio/escritorio-04.jpeg";
+
+  const about =
+    config.settings?.aboutFile ||
+    "fotos/escritorio/escritorio-05.jpeg";
+
+  if (elements.heroMedia) {
+    elements.heroMedia.style.backgroundImage =
+      `url("${encodeURI(hero)}")`;
+  }
+
+  if (elements.aboutImage) {
+    elements.aboutImage.src = about;
+  }
+
+  if (elements.heroTotal) {
+    elements.heroTotal.textContent =
+      String(environments.length).padStart(2, "0");
+  }
+}
+
+function configureWhatsApp() {
+  const number = String(
+    config.settings?.whatsappNumber || "",
+  ).replace(/\D/g, "");
+
+  const text = encodeURIComponent(
+    config.settings?.whatsappMessage ||
+      "Olá! Gostaria de solicitar um orçamento para móveis planejados.",
+  );
+
+  document
+    .querySelectorAll(".whatsapp-link")
+    .forEach((link) => {
+      link.href = number
+        ? `https://wa.me/${number}?text=${text}`
+        : "#contato";
+
+      if (number) {
+        link.target = "_blank";
+        link.rel = "noreferrer";
+      }
+    });
+}
+
+function configureGalleryEvents() {
+  elements.filters?.addEventListener(
     "click",
     (event) => {
       const button =
@@ -533,17 +718,26 @@ function configureEvents() {
     },
   );
 
-  carouselPrev.addEventListener(
+  elements.previous?.addEventListener(
     "click",
-    () => moveCarousel(-1),
+    () => {
+      moveGallery(-1);
+    },
   );
 
-  carouselNext.addEventListener(
+  elements.next?.addEventListener(
     "click",
-    () => moveCarousel(1),
+    () => {
+      moveGallery(1);
+    },
   );
 
-  carouselThumbnails.addEventListener(
+  elements.playToggle?.addEventListener(
+    "click",
+    toggleAutoplay,
+  );
+
+  elements.thumbnails?.addEventListener(
     "click",
     (event) => {
       const button =
@@ -555,147 +749,93 @@ function configureEvents() {
         return;
       }
 
-      activeSlide = Number(
-        button.dataset.slide,
+      goToSlide(
+        Number(button.dataset.slide),
       );
-
-      updateCarousel();
     },
   );
 
-  carousel.addEventListener(
+  elements.gallery?.addEventListener(
     "keydown",
     (event) => {
-      if (
-        event.key ===
-        "ArrowLeft"
-      ) {
-        moveCarousel(-1);
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        moveGallery(-1);
       }
 
-      if (
-        event.key ===
-        "ArrowRight"
-      ) {
-        moveCarousel(1);
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        moveGallery(1);
       }
     },
   );
 
-  carousel.addEventListener(
+  elements.stage?.addEventListener(
     "pointerdown",
     (event) => {
+      if (event.target.closest("button")) {
+        return;
+      }
+
       if (
-        event.pointerType ===
-          "mouse" &&
+        event.pointerType === "mouse" &&
         event.button !== 0
       ) {
         return;
       }
 
-      pointerStartX =
-        event.clientX;
+      pointerStartX = event.clientX;
 
-      carousel.setPointerCapture?.(
+      elements.stage.setPointerCapture?.(
         event.pointerId,
       );
     },
   );
 
-  carousel.addEventListener(
+  elements.stage?.addEventListener(
     "pointerup",
     (event) => {
-      if (
-        pointerStartX === null
-      ) {
+      if (pointerStartX === null) {
         return;
       }
 
       const distance =
-        event.clientX -
-        pointerStartX;
+        event.clientX - pointerStartX;
 
       pointerStartX = null;
 
-      if (
-        Math.abs(distance) < 45
-      ) {
+      if (Math.abs(distance) < 55) {
         return;
       }
 
-      moveCarousel(
-        distance < 0
-          ? 1
-          : -1,
+      moveGallery(
+        distance < 0 ? 1 : -1,
       );
     },
   );
 
-  carousel.addEventListener(
+  elements.stage?.addEventListener(
     "pointercancel",
     () => {
       pointerStartX = null;
     },
   );
-}
 
-function applyPageImages() {
-  const heroImage =
-    config.settings?.heroFile ||
-    "fotos/escritorio/escritorio-04.jpeg";
-
-  const aboutImagePath =
-    config.settings?.aboutFile ||
-    "fotos/escritorio/escritorio-05.jpeg";
-
-  heroMedia.style.backgroundImage =
-    `url("${encodeURI(
-      heroImage,
-    )}")`;
-
-  aboutImage.src =
-    aboutImagePath;
-
-  heroTotal.textContent =
-    String(
-      environments.length,
-    ).padStart(2, "0");
-}
-
-function configureWhatsApp() {
-  const number = String(
-    config.settings
-      ?.whatsappNumber || "",
-  ).replace(/\D/g, "");
-
-  const message =
-    encodeURIComponent(
-      config.settings
-        ?.whatsappMessage ||
-      "Olá! Gostaria de solicitar um orçamento para móveis planejados.",
-    );
-
-  document
-    .querySelectorAll(
-      ".whatsapp-link",
-    )
-    .forEach((link) => {
-      link.href = number
-        ? `https://wa.me/${number}?text=${message}`
-        : "#contato";
-
-      if (number) {
-        link.target = "_blank";
-        link.rel = "noreferrer";
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) {
+        stopAutoplay(false);
+      } else {
+        startAutoplay();
       }
-    });
+    },
+  );
 }
 
 function configureMobileMenu() {
   const menuButton =
-    document.querySelector(
-      ".menu-toggle",
-    );
+    document.querySelector(".menu-toggle");
 
   const navigation =
     document.querySelector("nav");
@@ -710,19 +850,19 @@ function configureMobileMenu() {
   menuButton.addEventListener(
     "click",
     () => {
-      const isOpen =
+      const open =
         navigation.classList.toggle(
           "is-open",
         );
 
       menuButton.classList.toggle(
         "is-open",
-        isOpen,
+        open,
       );
 
       menuButton.setAttribute(
         "aria-expanded",
-        String(isOpen),
+        String(open),
       );
     },
   );
@@ -750,33 +890,36 @@ function configureMobileMenu() {
     });
 }
 
-async function initializeSite() {
+async function initialize() {
   config = await loadConfig();
 
   prepareEnvironments();
   applyPageImages();
   configureWhatsApp();
   configureMobileMenu();
-  configureEvents();
+  configureGalleryEvents();
 
-  const defaultSlug =
-    config.settings
-      ?.defaultEnvironment;
+  const defaultEnvironment =
+    config.settings?.defaultEnvironment;
 
   const initial =
     environments.find(
       (environment) =>
         environment.slug ===
-        defaultSlug,
+        defaultEnvironment,
     ) || environments[0];
 
-  if (initial) {
-    selectEnvironment(
-      initial.slug,
-    );
-  } else {
-    renderCarousel();
+  if (!initial) {
+    if (elements.status) {
+      elements.status.hidden = false;
+      elements.status.textContent =
+        "Nenhuma imagem foi configurada no projects.json.";
+    }
+
+    return;
   }
+
+  selectEnvironment(initial.slug);
 }
 
-initializeSite();
+initialize();
