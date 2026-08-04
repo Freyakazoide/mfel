@@ -1,0 +1,96 @@
+{
+  "settings": {
+    "photosRoot": "fotos",
+    "heroFile": "fotos/escritorio/escritorio-04.jpeg",
+    "aboutFile": "fotos/escritorio/escritorio-05.jpeg",
+    "whatsappNumber": "5548999999999",
+    "whatsappMessage": "Olá! Vi o site da MFEL e gostaria de solicitar um orçamento para móveis planejados."
+  },
+  "environments": [
+    {
+      "slug": "adega",
+      "title": "Adega",
+      "description": "Projetos personalizados para organizar, conservar e valorizar cada garrafa.",
+      "cardText": "Projeto de adega planejada",
+      "enabled": true,
+      "files": [
+        "adega-04.jpeg"
+      ]
+    },
+    {
+      "slug": "armario",
+      "title": "Armário",
+      "description": "Soluções planejadas para organização e aproveitamento inteligente do espaço.",
+      "cardText": "Projeto de armário planejado",
+      "enabled": true,
+      "files": [
+        "armario-01.jpeg",
+        "armario-02.jpeg",
+        "armario-03.jpeg",
+        "armario-04.jpeg",
+        "armario-05.jpeg",
+        "armario-06.jpeg"
+      ]
+    },
+    {
+      "slug": "banheiro",
+      "title": "Banheiro",
+      "description": "Marcenaria funcional, resistente e adaptada às medidas do ambiente.",
+      "cardText": "Projeto de banheiro planejado",
+      "enabled": true,
+      "files": [
+        "banheiro-01.jpeg"
+      ]
+    },
+    {
+      "slug": "cozinha",
+      "title": "Cozinha",
+      "description": "Móveis planejados para otimizar circulação, armazenamento e rotina.",
+      "cardText": "Projeto de cozinha planejada",
+      "enabled": true,
+      "files": [
+        "cozinha-01.jpeg",
+        "cozinha-02.jpeg"
+      ]
+    },
+    {
+      "slug": "escritorio",
+      "title": "Escritório",
+      "description": "Ambientes funcionais para trabalho, atendimento e organização.",
+      "cardText": "Projeto de escritório planejado",
+      "enabled": true,
+      "files": [
+        "escritorio-01.jpeg",
+        "escritorio-02.jpeg",
+        "escritorio-03.jpeg",
+        "escritorio-04.jpeg",
+        "escritorio-05.jpeg",
+        "escritorio-06.jpeg",
+        "escritorio-07.jpeg",
+        "escritorio-08.jpeg",
+        "escritorio-09.jpeg",
+        "escritorio-10.jpeg",
+        "escritorio-11.jpeg",
+        "escritorio-12.jpeg",
+        "escritorio-13.jpeg",
+        "escritorio-14.jpeg",
+        "escritorio-15.jpeg",
+        "escritorio-16.jpeg",
+        "escritorio-17.jpeg",
+        "escritorio-18.jpeg",
+        "escritorio-19.jpeg",
+        "escritorio-20.jpeg"
+      ]
+    },
+    {
+      "slug": "recepcao",
+      "title": "Recepção",
+      "description": "Projetos comerciais que valorizam a apresentação e a identidade do espaço.",
+      "cardText": "Projeto de recepção planejada",
+      "enabled": true,
+      "files": [
+        "recepcao-01.jpeg"
+      ]
+    }
+  ]
+}
