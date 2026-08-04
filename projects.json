@@ -1,6 +1,7 @@
 {
   "settings": {
     "photosRoot": "fotos",
+    "defaultEnvironment": "escritorio",
     "heroFile": "fotos/escritorio/escritorio-04.jpeg",
     "aboutFile": "fotos/escritorio/escritorio-05.jpeg",
     "whatsappNumber": "5548999999999",
@@ -10,8 +11,7 @@
     {
       "slug": "adega",
       "title": "Adega",
-      "description": "Projetos personalizados para organizar, conservar e valorizar cada garrafa.",
-      "cardText": "Projeto de adega planejada",
+      "description": "Projetos personalizados que organizam, conservam e valorizam cada garrafa, integrando a adega ao restante do ambiente com acabamento preciso e presença visual.",
       "enabled": true,
       "files": [
         "adega-04.jpeg"
@@ -20,8 +20,7 @@
     {
       "slug": "armario",
       "title": "Armário",
-      "description": "Soluções planejadas para organização e aproveitamento inteligente do espaço.",
-      "cardText": "Projeto de armário planejado",
+      "description": "Soluções planejadas para ampliar a organização, aproveitar melhor cada medida disponível e criar uma composição coerente com a rotina e o estilo do ambiente.",
       "enabled": true,
       "files": [
         "armario-01.jpeg",
@@ -35,8 +34,7 @@
     {
       "slug": "banheiro",
       "title": "Banheiro",
-      "description": "Marcenaria funcional, resistente e adaptada às medidas do ambiente.",
-      "cardText": "Projeto de banheiro planejado",
+      "description": "Marcenaria funcional e resistente, desenvolvida para otimizar espaços compactos, organizar os itens de uso diário e manter leveza nos acabamentos.",
       "enabled": true,
       "files": [
         "banheiro-01.jpeg"
@@ -45,8 +43,7 @@
     {
       "slug": "cozinha",
       "title": "Cozinha",
-      "description": "Móveis planejados para otimizar circulação, armazenamento e rotina.",
-      "cardText": "Projeto de cozinha planejada",
+      "description": "Projetos que equilibram circulação, armazenamento e ergonomia, deixando utensílios e equipamentos bem distribuídos sem abrir mão de uma composição elegante.",
       "enabled": true,
       "files": [
         "cozinha-01.jpeg",
@@ -56,8 +53,7 @@
     {
       "slug": "escritorio",
       "title": "Escritório",
-      "description": "Ambientes funcionais para trabalho, atendimento e organização.",
-      "cardText": "Projeto de escritório planejado",
+      "description": "Ambientes pensados para produtividade, atendimento e organização, com soluções sob medida que estruturam o espaço e reforçam sua identidade profissional.",
       "enabled": true,
       "files": [
         "escritorio-01.jpeg",
@@ -85,8 +81,7 @@
     {
       "slug": "recepcao",
       "title": "Recepção",
-      "description": "Projetos comerciais que valorizam a apresentação e a identidade do espaço.",
-      "cardText": "Projeto de recepção planejada",
+      "description": "Projetos comerciais que qualificam a primeira impressão, organizam o atendimento e traduzem a identidade do negócio por meio da marcenaria e dos detalhes.",
       "enabled": true,
       "files": [
         "recepcao-01.jpeg"

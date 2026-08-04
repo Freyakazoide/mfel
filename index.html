@@ -53,8 +53,7 @@
         </button>
 
         <nav aria-label="Navegação principal">
-          <a href="#ambientes">Ambientes</a>
-          <a href="#projetos">Projetos</a>
+          <a href="#projetos">Ambientes</a>
           <a href="#sobre">Sobre</a>
           <a href="#contato">Contato</a>
 
@@ -147,166 +146,115 @@
       </section>
 
       <section
-        class="environments section"
-        id="ambientes"
+        class="projects section"
+        id="projetos"
       >
         <div class="content-width">
-          <div class="section-heading">
+          <div class="portfolio-heading">
             <div>
               <p class="eyebrow">
-                Ambientes
+                Portfólio
               </p>
 
               <h2>
-                Soluções para cada espaço.
+                Projetos que ganham vida.
               </h2>
             </div>
 
-            <p>
-              Do primeiro traço à instalação, tudo é
-              desenvolvido para aproveitar melhor cada
-              centímetro.
-            </p>
+            <div
+              class="filters"
+              id="filters"
+              aria-label="Selecionar ambiente"
+            ></div>
           </div>
 
           <div
-            class="environment-list"
-            id="environment-list"
+            class="portfolio-description"
+            id="portfolio-description"
           >
-            <article
-              class="environment-item"
-              data-filter="Adega"
-              tabindex="0"
+            <div
+              class="portfolio-description-mark"
+              id="selected-environment-number"
             >
-              <span class="number">01</span>
-              <h3>Adega</h3>
+              01
+            </div>
 
-              <p>
-                Projetos personalizados para organizar,
-                conservar e valorizar cada garrafa.
+            <div class="portfolio-description-copy">
+              <p class="portfolio-description-label">
+                Ambiente selecionado
               </p>
 
-              <span class="arrow">↗</span>
-            </article>
+              <h3 id="selected-environment-title">
+                Carregando...
+              </h3>
 
-            <article
-              class="environment-item"
-              data-filter="Armário"
-              tabindex="0"
-            >
-              <span class="number">02</span>
-              <h3>Armário</h3>
+              <p id="selected-environment-description"></p>
+            </div>
 
-              <p>
-                Soluções planejadas para organização e
-                aproveitamento inteligente do espaço.
-              </p>
+            <div class="portfolio-description-count">
+              <strong id="selected-environment-count">
+                00
+              </strong>
 
-              <span class="arrow">↗</span>
-            </article>
-
-            <article
-              class="environment-item"
-              data-filter="Banheiro"
-              tabindex="0"
-            >
-              <span class="number">03</span>
-              <h3>Banheiro</h3>
-
-              <p>
-                Marcenaria funcional, resistente e adaptada
-                às medidas do ambiente.
-              </p>
-
-              <span class="arrow">↗</span>
-            </article>
-
-            <article
-              class="environment-item"
-              data-filter="Cozinha"
-              tabindex="0"
-            >
-              <span class="number">04</span>
-              <h3>Cozinha</h3>
-
-              <p>
-                Móveis planejados para otimizar circulação,
-                armazenamento e rotina.
-              </p>
-
-              <span class="arrow">↗</span>
-            </article>
-
-            <article
-              class="environment-item"
-              data-filter="Escritório"
-              tabindex="0"
-            >
-              <span class="number">05</span>
-              <h3>Escritório</h3>
-
-              <p>
-                Ambientes funcionais para trabalho,
-                atendimento e organização.
-              </p>
-
-              <span class="arrow">↗</span>
-            </article>
-
-            <article
-              class="environment-item"
-              data-filter="Recepção"
-              tabindex="0"
-            >
-              <span class="number">06</span>
-              <h3>Recepção</h3>
-
-              <p>
-                Projetos comerciais que valorizam a
-                apresentação e a identidade do espaço.
-              </p>
-
-              <span class="arrow">↗</span>
-            </article>
+              <span>imagens</span>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section
-        class="projects section content-width"
-        id="projetos"
-      >
-        <div class="section-heading project-heading">
-          <div>
-            <p class="eyebrow">
-              Portfólio
-            </p>
-
-            <h2>
-              Projetos que ganham vida.
-            </h2>
-          </div>
+          <p
+            class="portfolio-status"
+            id="portfolio-status"
+            role="status"
+          >
+            Carregando projetos...
+          </p>
 
           <div
-            class="filters"
-            id="filters"
-            aria-label="Filtrar projetos"
-          ></div>
+            class="portfolio-carousel"
+            id="project-carousel"
+            tabindex="0"
+            aria-label="Galeria de projetos"
+          >
+            <div class="carousel-viewport">
+              <div
+                class="carousel-track"
+                id="carousel-track"
+              ></div>
+
+              <button
+                class="carousel-arrow carousel-arrow-prev"
+                id="carousel-prev"
+                type="button"
+                aria-label="Foto anterior"
+              >
+                ←
+              </button>
+
+              <button
+                class="carousel-arrow carousel-arrow-next"
+                id="carousel-next"
+                type="button"
+                aria-label="Próxima foto"
+              >
+                →
+              </button>
+
+              <div
+                class="carousel-counter"
+                aria-live="polite"
+              >
+                <span id="carousel-current">01</span>
+                <i></i>
+                <span id="carousel-total">01</span>
+              </div>
+            </div>
+
+            <div
+              class="carousel-thumbnails"
+              id="carousel-thumbnails"
+              aria-label="Miniaturas do ambiente"
+            ></div>
+          </div>
         </div>
-
-        <p
-          class="portfolio-status"
-          id="portfolio-status"
-          role="status"
-        >
-          Carregando projetos...
-        </p>
-
-        <div
-          class="project-grid"
-          id="project-grid"
-          aria-live="polite"
-        ></div>
       </section>
 
       <section
@@ -456,8 +404,7 @@
               Navegação
             </p>
 
-            <a href="#ambientes">Ambientes</a>
-            <a href="#projetos">Projetos</a>
+            <a href="#projetos">Ambientes</a>
             <a href="#sobre">Sobre</a>
           </div>
 

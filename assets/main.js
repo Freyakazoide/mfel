@@ -1,6 +1,7 @@
 const DEFAULT_CONFIG = {
   settings: {
     photosRoot: "fotos",
+    defaultEnvironment: "escritorio",
     heroFile: "fotos/escritorio/escritorio-04.jpeg",
     aboutFile: "fotos/escritorio/escritorio-05.jpeg",
     whatsappNumber: "5548999999999",
@@ -13,8 +14,7 @@ const DEFAULT_CONFIG = {
       slug: "adega",
       title: "Adega",
       description:
-        "Projetos personalizados para organizar, conservar e valorizar cada garrafa.",
-      cardText: "Projeto de adega planejada",
+        "Projetos personalizados que organizam, conservam e valorizam cada garrafa, integrando a adega ao restante do ambiente com acabamento preciso e presença visual.",
       enabled: true,
       files: ["adega-04.jpeg"],
     },
@@ -23,8 +23,7 @@ const DEFAULT_CONFIG = {
       slug: "armario",
       title: "Armário",
       description:
-        "Soluções planejadas para organização e aproveitamento inteligente do espaço.",
-      cardText: "Projeto de armário planejado",
+        "Soluções planejadas para ampliar a organização, aproveitar melhor cada medida disponível e criar uma composição coerente com a rotina e o estilo do ambiente.",
       enabled: true,
       files: [
         "armario-01.jpeg",
@@ -40,8 +39,7 @@ const DEFAULT_CONFIG = {
       slug: "banheiro",
       title: "Banheiro",
       description:
-        "Marcenaria funcional, resistente e adaptada às medidas do ambiente.",
-      cardText: "Projeto de banheiro planejado",
+        "Marcenaria funcional e resistente, desenvolvida para otimizar espaços compactos, organizar os itens de uso diário e manter leveza nos acabamentos.",
       enabled: true,
       files: ["banheiro-01.jpeg"],
     },
@@ -50,8 +48,7 @@ const DEFAULT_CONFIG = {
       slug: "cozinha",
       title: "Cozinha",
       description:
-        "Móveis planejados para otimizar circulação, armazenamento e rotina.",
-      cardText: "Projeto de cozinha planejada",
+        "Projetos que equilibram circulação, armazenamento e ergonomia, deixando utensílios e equipamentos bem distribuídos sem abrir mão de uma composição elegante.",
       enabled: true,
       files: [
         "cozinha-01.jpeg",
@@ -63,8 +60,7 @@ const DEFAULT_CONFIG = {
       slug: "escritorio",
       title: "Escritório",
       description:
-        "Ambientes funcionais para trabalho, atendimento e organização.",
-      cardText: "Projeto de escritório planejado",
+        "Ambientes pensados para produtividade, atendimento e organização, com soluções sob medida que estruturam o espaço e reforçam sua identidade profissional.",
       enabled: true,
       files: [
         "escritorio-01.jpeg",
@@ -94,8 +90,7 @@ const DEFAULT_CONFIG = {
       slug: "recepcao",
       title: "Recepção",
       description:
-        "Projetos comerciais que valorizam a apresentação e a identidade do espaço.",
-      cardText: "Projeto de recepção planejada",
+        "Projetos comerciais que qualificam a primeira impressão, organizam o atendimento e traduzem a identidade do negócio por meio da marcenaria e dos detalhes.",
       enabled: true,
       files: ["recepcao-01.jpeg"],
     },
@@ -107,36 +102,67 @@ const CONFIG_URL = new URL(
   document.baseURI,
 ).href;
 
-const environmentList = document.querySelector(
-  "#environment-list",
-);
+const filters =
+  document.querySelector("#filters");
 
-const projectGrid = document.querySelector(
-  "#project-grid",
-);
+const portfolioStatus =
+  document.querySelector("#portfolio-status");
 
-const filters = document.querySelector(
-  "#filters",
-);
+const heroMedia =
+  document.querySelector(".hero-media");
 
-const portfolioStatus = document.querySelector(
-  "#portfolio-status",
-);
+const heroTotal =
+  document.querySelector("#hero-total");
 
-const heroMedia = document.querySelector(
-  ".hero-media",
-);
+const aboutImage =
+  document.querySelector("#about-image");
 
-const heroTotal = document.querySelector(
-  "#hero-total",
-);
+const carousel =
+  document.querySelector("#project-carousel");
 
-const aboutImage = document.querySelector(
-  "#about-image",
-);
+const carouselTrack =
+  document.querySelector("#carousel-track");
 
-let projects = [];
-let activeFilter = "Todos";
+const carouselThumbnails =
+  document.querySelector("#carousel-thumbnails");
+
+const carouselPrev =
+  document.querySelector("#carousel-prev");
+
+const carouselNext =
+  document.querySelector("#carousel-next");
+
+const carouselCurrent =
+  document.querySelector("#carousel-current");
+
+const carouselTotal =
+  document.querySelector("#carousel-total");
+
+const selectedEnvironmentNumber =
+  document.querySelector(
+    "#selected-environment-number",
+  );
+
+const selectedEnvironmentTitle =
+  document.querySelector(
+    "#selected-environment-title",
+  );
+
+const selectedEnvironmentDescription =
+  document.querySelector(
+    "#selected-environment-description",
+  );
+
+const selectedEnvironmentCount =
+  document.querySelector(
+    "#selected-environment-count",
+  );
+
+let config = DEFAULT_CONFIG;
+let environments = [];
+let activeEnvironment = null;
+let activeSlide = 0;
+let pointerStartX = null;
 
 function escapeHtml(value = "") {
   return String(value)
@@ -154,12 +180,9 @@ function normalizePath(value = "") {
     .replace(/\/+$/, "");
 }
 
-function createPhotoPath(
-  config,
-  environment,
-  file,
-) {
-  const normalizedFile = normalizePath(file);
+function photoPath(environment, file) {
+  const normalizedFile =
+    normalizePath(file);
 
   if (normalizedFile.includes("/")) {
     return normalizedFile;
@@ -169,68 +192,19 @@ function createPhotoPath(
     config.settings?.photosRoot || "fotos",
   );
 
-  const slug = normalizePath(
-    environment.slug || "",
-  );
-
-  return `${photosRoot}/${slug}/${normalizedFile}`;
-}
-
-function createProjectTitle(
-  environment,
-  index,
-) {
-  return `${environment.title} ${String(
-    index + 1,
-  ).padStart(2, "0")}`;
-}
-
-function buildProjects(config) {
-  const output = [];
-
-  const environments =
-    config.environments.filter(
-      (environment) =>
-        environment.enabled !== false,
-    );
-
-  environments.forEach((environment) => {
-    const files = Array.isArray(
-      environment.files,
-    )
-      ? environment.files
-      : [];
-
-    files.forEach((file, index) => {
-      output.push({
-        title: createProjectTitle(
-          environment,
-          index,
-        ),
-
-        category: environment.title,
-
-        description:
-          environment.cardText ||
-          "Projeto MFEL",
-
-        image: createPhotoPath(
-          config,
-          environment,
-          file,
-        ),
-      });
-    });
-  });
-
-  return output;
+  return `${photosRoot}/${normalizePath(
+    environment.slug,
+  )}/${normalizedFile}`;
 }
 
 async function loadConfig() {
   try {
-    const response = await fetch(CONFIG_URL, {
-      cache: "no-store",
-    });
+    const response = await fetch(
+      CONFIG_URL,
+      {
+        cache: "no-store",
+      },
+    );
 
     if (!response.ok) {
       throw new Error(
@@ -238,21 +212,23 @@ async function loadConfig() {
       );
     }
 
-    const config = await response.json();
+    const loaded =
+      await response.json();
 
     if (
-      !config ||
-      !Array.isArray(config.environments)
+      !Array.isArray(
+        loaded.environments,
+      )
     ) {
       throw new Error(
-        "O projects.json não possui environments.",
+        "projects.json inválido",
       );
     }
 
-    return config;
+    return loaded;
   } catch (error) {
     console.warn(
-      "Não foi possível carregar projects.json. O site usará a configuração de segurança existente no main.js.",
+      "Não foi possível carregar projects.json. Usando a configuração interna do main.js.",
       error,
     );
 
@@ -260,206 +236,410 @@ async function loadConfig() {
   }
 }
 
-function renderEnvironments(config) {
-  if (!environmentList) {
-    return;
-  }
-
-  const environments =
-    config.environments.filter(
+function prepareEnvironments() {
+  environments = config.environments
+    .filter(
       (environment) =>
         environment.enabled !== false,
+    )
+    .map((environment, index) => ({
+      ...environment,
+
+      number: index + 1,
+
+      images: (
+        Array.isArray(environment.files)
+          ? environment.files
+          : []
+      ).map((file) =>
+        photoPath(environment, file),
+      ),
+    }))
+    .filter(
+      (environment) =>
+        environment.images.length > 0,
     );
-
-  environmentList.innerHTML = environments
-    .map((environment, index) => {
-      const title = escapeHtml(
-        environment.title,
-      );
-
-      const description = escapeHtml(
-        environment.description ||
-          "Projeto planejado sob medida.",
-      );
-
-      return `
-        <article
-          class="environment-item"
-          data-filter="${title}"
-          tabindex="0"
-          role="button"
-          aria-label="Ver projetos de ${title}"
-        >
-          <span class="number">
-            ${String(index + 1).padStart(2, "0")}
-          </span>
-
-          <h3>${title}</h3>
-
-          <p>${description}</p>
-
-          <span class="arrow">↗</span>
-        </article>
-      `;
-    })
-    .join("");
 }
 
 function renderFilters() {
-  if (!filters) {
-    return;
-  }
-
-  const categories = [
-    "Todos",
-    ...new Set(
-      projects.map(
-        (project) => project.category,
-      ),
-    ),
-  ];
-
-  filters.innerHTML = categories
-    .map((category) => {
-      const safeCategory =
-        escapeHtml(category);
-
-      const activeClass =
-        category === activeFilter
-          ? "active"
-          : "";
+  filters.innerHTML = environments
+    .map((environment) => {
+      const active =
+        activeEnvironment?.slug ===
+        environment.slug;
 
       return `
         <button
           type="button"
-          class="${activeClass}"
-          data-filter="${safeCategory}"
+          class="${active ? "active" : ""}"
+          data-environment="${escapeHtml(
+            environment.slug,
+          )}"
         >
-          ${safeCategory}
+          ${escapeHtml(environment.title)}
         </button>
       `;
     })
     .join("");
 }
 
-function renderProjects(
-  filter = "Todos",
-) {
-  activeFilter = filter;
-
-  const visibleProjects =
-    filter === "Todos"
-      ? projects
-      : projects.filter(
-          (project) =>
-            project.category === filter,
-        );
-
-  filters
-    ?.querySelectorAll(
-      "button[data-filter]",
-    )
-    .forEach((button) => {
-      button.classList.toggle(
-        "active",
-        button.dataset.filter === filter,
-      );
-    });
-
-  if (!visibleProjects.length) {
-    if (projectGrid) {
-      projectGrid.innerHTML = "";
-    }
-
-    if (portfolioStatus) {
-      portfolioStatus.hidden = false;
-
-      portfolioStatus.textContent =
-        filter === "Todos"
-          ? "Nenhuma foto foi encontrada."
-          : `Nenhuma foto foi encontrada em ${filter}.`;
-    }
-
+function renderEnvironmentDescription() {
+  if (!activeEnvironment) {
     return;
   }
 
-  if (portfolioStatus) {
-    portfolioStatus.hidden = true;
-  }
+  selectedEnvironmentNumber.textContent =
+    String(
+      activeEnvironment.number,
+    ).padStart(2, "0");
 
-  if (!projectGrid) {
+  selectedEnvironmentTitle.textContent =
+    activeEnvironment.title;
+
+  selectedEnvironmentDescription.textContent =
+    activeEnvironment.description ||
+    "Projeto planejado sob medida.";
+
+  selectedEnvironmentCount.textContent =
+    String(
+      activeEnvironment.images.length,
+    ).padStart(2, "0");
+}
+
+function renderCarousel() {
+  if (!activeEnvironment) {
+    portfolioStatus.hidden = false;
+
+    portfolioStatus.textContent =
+      "Nenhuma imagem foi encontrada no portfólio.";
+
+    carousel.hidden = true;
     return;
   }
 
-  projectGrid.innerHTML =
-    visibleProjects
-      .map((project, index) => {
-        const featured =
-          index % 3 === 0
-            ? "featured"
-            : "";
+  portfolioStatus.hidden = true;
+  carousel.hidden = false;
 
-        const lazyLoading =
+  carouselTrack.innerHTML =
+    activeEnvironment.images
+      .map((image, index) => {
+        const lazy =
           index > 1
             ? 'loading="lazy"'
             : "";
 
         return `
-          <article
-            class="project-card ${featured}"
+          <div
+            class="carousel-slide"
+            aria-hidden="${
+              index === activeSlide
+                ? "false"
+                : "true"
+            }"
           >
-            <div class="project-image">
-              <img
-                src="${encodeURI(project.image)}"
-                alt="${escapeHtml(project.title)}"
-                ${lazyLoading}
-              />
-            </div>
-
-            <div class="project-meta">
-              <div>
-                <p>
-                  ${escapeHtml(project.category)}
-                </p>
-
-                <h3>
-                  ${escapeHtml(project.title)}
-                </h3>
-              </div>
-
-              <span>
-                ${escapeHtml(
-                  project.description,
-                )}
-              </span>
-            </div>
-          </article>
+            <img
+              src="${encodeURI(image)}"
+              alt="Projeto de ${escapeHtml(
+                activeEnvironment.title,
+              )}"
+              ${lazy}
+            />
+          </div>
         `;
       })
       .join("");
+
+  carouselThumbnails.innerHTML =
+    activeEnvironment.images
+      .map((image, index) => {
+        return `
+          <button
+            type="button"
+            class="carousel-thumbnail ${
+              index === activeSlide
+                ? "active"
+                : ""
+            }"
+            data-slide="${index}"
+            aria-label="Abrir foto ${
+              index + 1
+            } de ${
+              activeEnvironment.images.length
+            }"
+          >
+            <img
+              src="${encodeURI(image)}"
+              alt=""
+              loading="lazy"
+            />
+          </button>
+        `;
+      })
+      .join("");
+
+  updateCarousel(false);
 }
 
-function setFilter(filter) {
-  const exists = projects.some(
-    (project) =>
-      project.category === filter,
-  );
-
-  if (!exists) {
+function updateCarousel(
+  animate = true,
+) {
+  if (!activeEnvironment) {
     return;
   }
 
-  renderProjects(filter);
+  const total =
+    activeEnvironment.images.length;
 
-  document
-    .querySelector("#projetos")
-    ?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
+  activeSlide = Math.max(
+    0,
+    Math.min(
+      activeSlide,
+      total - 1,
+    ),
+  );
+
+  carouselTrack.classList.toggle(
+    "without-transition",
+    !animate,
+  );
+
+  carouselTrack.style.transform =
+    `translate3d(-${
+      activeSlide * 100
+    }%, 0, 0)`;
+
+  requestAnimationFrame(() => {
+    carouselTrack.classList.remove(
+      "without-transition",
+    );
+  });
+
+  carouselTrack
+    .querySelectorAll(
+      ".carousel-slide",
+    )
+    .forEach((slide, index) => {
+      slide.setAttribute(
+        "aria-hidden",
+        String(index !== activeSlide),
+      );
     });
+
+  carouselThumbnails
+    .querySelectorAll(
+      ".carousel-thumbnail",
+    )
+    .forEach(
+      (thumbnail, index) => {
+        thumbnail.classList.toggle(
+          "active",
+          index === activeSlide,
+        );
+
+        thumbnail.setAttribute(
+          "aria-current",
+          index === activeSlide
+            ? "true"
+            : "false",
+        );
+      },
+    );
+
+  const activeThumbnail =
+    carouselThumbnails.querySelector(
+      `[data-slide="${activeSlide}"]`,
+    );
+
+  activeThumbnail?.scrollIntoView({
+    behavior: animate
+      ? "smooth"
+      : "auto",
+
+    block: "nearest",
+    inline: "center",
+  });
+
+  carouselCurrent.textContent =
+    String(
+      activeSlide + 1,
+    ).padStart(2, "0");
+
+  carouselTotal.textContent =
+    String(total).padStart(2, "0");
+
+  carouselPrev.disabled =
+    total <= 1;
+
+  carouselNext.disabled =
+    total <= 1;
 }
 
-function applyPageImages(config) {
+function selectEnvironment(slug) {
+  const selected =
+    environments.find(
+      (environment) =>
+        environment.slug === slug,
+    );
+
+  if (!selected) {
+    return;
+  }
+
+  activeEnvironment = selected;
+  activeSlide = 0;
+
+  renderFilters();
+  renderEnvironmentDescription();
+  renderCarousel();
+}
+
+function moveCarousel(direction) {
+  if (
+    !activeEnvironment ||
+    activeEnvironment.images.length <= 1
+  ) {
+    return;
+  }
+
+  const total =
+    activeEnvironment.images.length;
+
+  activeSlide =
+    (
+      activeSlide +
+      direction +
+      total
+    ) % total;
+
+  updateCarousel();
+}
+
+function configureEvents() {
+  filters.addEventListener(
+    "click",
+    (event) => {
+      const button =
+        event.target.closest(
+          "button[data-environment]",
+        );
+
+      if (!button) {
+        return;
+      }
+
+      selectEnvironment(
+        button.dataset.environment,
+      );
+    },
+  );
+
+  carouselPrev.addEventListener(
+    "click",
+    () => moveCarousel(-1),
+  );
+
+  carouselNext.addEventListener(
+    "click",
+    () => moveCarousel(1),
+  );
+
+  carouselThumbnails.addEventListener(
+    "click",
+    (event) => {
+      const button =
+        event.target.closest(
+          "button[data-slide]",
+        );
+
+      if (!button) {
+        return;
+      }
+
+      activeSlide = Number(
+        button.dataset.slide,
+      );
+
+      updateCarousel();
+    },
+  );
+
+  carousel.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        event.key ===
+        "ArrowLeft"
+      ) {
+        moveCarousel(-1);
+      }
+
+      if (
+        event.key ===
+        "ArrowRight"
+      ) {
+        moveCarousel(1);
+      }
+    },
+  );
+
+  carousel.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (
+        event.pointerType ===
+          "mouse" &&
+        event.button !== 0
+      ) {
+        return;
+      }
+
+      pointerStartX =
+        event.clientX;
+
+      carousel.setPointerCapture?.(
+        event.pointerId,
+      );
+    },
+  );
+
+  carousel.addEventListener(
+    "pointerup",
+    (event) => {
+      if (
+        pointerStartX === null
+      ) {
+        return;
+      }
+
+      const distance =
+        event.clientX -
+        pointerStartX;
+
+      pointerStartX = null;
+
+      if (
+        Math.abs(distance) < 45
+      ) {
+        return;
+      }
+
+      moveCarousel(
+        distance < 0
+          ? 1
+          : -1,
+      );
+    },
+  );
+
+  carousel.addEventListener(
+    "pointercancel",
+    () => {
+      pointerStartX = null;
+    },
+  );
+}
+
+function applyPageImages() {
   const heroImage =
     config.settings?.heroFile ||
     "fotos/escritorio/escritorio-04.jpeg";
@@ -468,122 +648,47 @@ function applyPageImages(config) {
     config.settings?.aboutFile ||
     "fotos/escritorio/escritorio-05.jpeg";
 
-  if (heroMedia) {
-    heroMedia.style.backgroundImage =
-      `url("${encodeURI(heroImage)}")`;
-  }
+  heroMedia.style.backgroundImage =
+    `url("${encodeURI(
+      heroImage,
+    )}")`;
 
-  if (aboutImage) {
-    aboutImage.src = aboutImagePath;
+  aboutImage.src =
+    aboutImagePath;
 
-    aboutImage.alt =
-      "Ambiente planejado produzido pela MFEL";
-  }
-
-  if (heroTotal) {
-    const totalEnvironments =
-      config.environments.filter(
-        (environment) =>
-          environment.enabled !== false,
-      ).length;
-
-    heroTotal.textContent = String(
-      totalEnvironments,
+  heroTotal.textContent =
+    String(
+      environments.length,
     ).padStart(2, "0");
-  }
 }
 
-function configureWhatsApp(config) {
+function configureWhatsApp() {
   const number = String(
-    config.settings?.whatsappNumber || "",
+    config.settings
+      ?.whatsappNumber || "",
   ).replace(/\D/g, "");
 
-  const text =
-    config.settings?.whatsappMessage ||
-    "Olá! Vi o site da MFEL e gostaria de solicitar um orçamento para móveis planejados.";
-
   const message =
-    encodeURIComponent(text);
+    encodeURIComponent(
+      config.settings
+        ?.whatsappMessage ||
+      "Olá! Gostaria de solicitar um orçamento para móveis planejados.",
+    );
 
   document
-    .querySelectorAll(".whatsapp-link")
+    .querySelectorAll(
+      ".whatsapp-link",
+    )
     .forEach((link) => {
-      if (!number) {
-        link.href = "#contato";
-        return;
+      link.href = number
+        ? `https://wa.me/${number}?text=${message}`
+        : "#contato";
+
+      if (number) {
+        link.target = "_blank";
+        link.rel = "noreferrer";
       }
-
-      link.href =
-        `https://wa.me/${number}?text=${message}`;
-
-      link.target = "_blank";
-      link.rel = "noreferrer";
     });
-}
-
-function configurePortfolioEvents() {
-  filters?.addEventListener(
-    "click",
-    (event) => {
-      const button =
-        event.target.closest(
-          "button[data-filter]",
-        );
-
-      if (!button) {
-        return;
-      }
-
-      renderProjects(
-        button.dataset.filter || "Todos",
-      );
-    },
-  );
-
-  environmentList?.addEventListener(
-    "click",
-    (event) => {
-      const environment =
-        event.target.closest(
-          ".environment-item[data-filter]",
-        );
-
-      if (!environment) {
-        return;
-      }
-
-      setFilter(
-        environment.dataset.filter,
-      );
-    },
-  );
-
-  environmentList?.addEventListener(
-    "keydown",
-    (event) => {
-      if (
-        event.key !== "Enter" &&
-        event.key !== " "
-      ) {
-        return;
-      }
-
-      const environment =
-        event.target.closest(
-          ".environment-item[data-filter]",
-        );
-
-      if (!environment) {
-        return;
-      }
-
-      event.preventDefault();
-
-      setFilter(
-        environment.dataset.filter,
-      );
-    },
-  );
 }
 
 function configureMobileMenu() {
@@ -595,7 +700,10 @@ function configureMobileMenu() {
   const navigation =
     document.querySelector("nav");
 
-  if (!menuButton || !navigation) {
+  if (
+    !menuButton ||
+    !navigation
+  ) {
     return;
   }
 
@@ -643,18 +751,32 @@ function configureMobileMenu() {
 }
 
 async function initializeSite() {
-  configurePortfolioEvents();
+  config = await loadConfig();
+
+  prepareEnvironments();
+  applyPageImages();
+  configureWhatsApp();
   configureMobileMenu();
+  configureEvents();
 
-  const config = await loadConfig();
+  const defaultSlug =
+    config.settings
+      ?.defaultEnvironment;
 
-  projects = buildProjects(config);
+  const initial =
+    environments.find(
+      (environment) =>
+        environment.slug ===
+        defaultSlug,
+    ) || environments[0];
 
-  renderEnvironments(config);
-  renderFilters();
-  renderProjects("Todos");
-  applyPageImages(config);
-  configureWhatsApp(config);
+  if (initial) {
+    selectEnvironment(
+      initial.slug,
+    );
+  } else {
+    renderCarousel();
+  }
 }
 
 initializeSite();
