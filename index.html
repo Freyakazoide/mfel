@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Móveis planejados para cozinhas, dormitórios, closets, salas, banheiros, escritórios e ambientes comerciais." />
+    <meta name="description" content="Móveis planejados para adegas, armários, banheiros, cozinhas, escritórios e recepções." />
     <title>MFEL Móveis Planejados | Ambientes sob medida</title>
     <link rel="stylesheet" href="assets/style.css" />
     <script src="assets/main.js" defer></script>
@@ -32,7 +32,7 @@
             <a class="text-link light-link whatsapp-link" href="#">Fale com um especialista <span>↗</span></a>
           </div>
         </div>
-        <div class="hero-index"><span>01</span><i></i><span>06</span></div>
+        <div class="hero-index"><span>01</span><i></i><span id="hero-total">06</span></div>
       </section>
 
       <section class="intro section content-width">
@@ -46,7 +46,7 @@
       <section class="environments section" id="ambientes">
         <div class="content-width">
           <div class="section-heading">
-            <div><p class="eyebrow">Ambientes</p><h2>Soluções para a casa inteira.</h2></div>
+            <div><p class="eyebrow">Ambientes</p><h2>Soluções para cada espaço.</h2></div>
             <p>Do primeiro traço à instalação, tudo é desenvolvido para aproveitar melhor cada centímetro.</p>
           </div>
           <div class="environment-list" id="environment-list"></div>
@@ -58,7 +58,8 @@
           <div><p class="eyebrow">Portfólio</p><h2>Projetos que ganham vida.</h2></div>
           <div class="filters" id="filters" aria-label="Filtrar projetos"></div>
         </div>
-        <div class="project-grid" id="project-grid"></div>
+        <p class="portfolio-status" id="portfolio-status" role="status">Carregando projetos...</p>
+        <div class="project-grid" id="project-grid" aria-live="polite"></div>
       </section>
 
       <section class="process section" id="processo">
@@ -74,7 +75,7 @@
       </section>
 
       <section class="about section" id="sobre">
-        <div class="about-image"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85" alt="Ambiente planejado contemporâneo" loading="lazy" /></div>
+        <div class="about-image"><img id="about-image" src="fotos/escritorio/escritorio-04.jpg" alt="Ambiente planejado contemporâneo da MFEL" loading="lazy" /></div>
         <div class="about-content">
           <p class="eyebrow">Sobre a MFEL</p><h2>Feito para durar. Criado para pertencer.</h2>
           <p>A MFEL nasceu para transformar espaços em ambientes que tenham a identidade de quem vive neles. Trabalhamos de forma próxima, com escolhas cuidadosas e um olhar atento do projeto à montagem.</p>
